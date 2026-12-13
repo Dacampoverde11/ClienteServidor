@@ -4,6 +4,7 @@ parameters:
         - config
         - models
         - controllers
+        - helpers
     excludePaths:
         - */vendor/*
     checkMissingIterableValueType: false

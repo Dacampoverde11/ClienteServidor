@@ -37,7 +37,7 @@ jobs:
         run: |
           ./vendor/bin/phpcs --standard=PSR12 --extensions=php \
             --ignore=*/vendor/*,*/node_modules/* \
-            config/ models/ controllers/ public/index.php || true
+            config/ models/ controllers/ helpers/ public/index.php || true
         continue-on-error: true
       
       - name: Instalar PHPStan
@@ -48,7 +48,7 @@ jobs:
         run: |
           ./vendor/bin/phpstan analyse --level=5 \
             --memory-limit=1G \
-            config/ models/ controllers/ || true
+            config/ models/ controllers/ helpers/ || true
         continue-on-error: true
 
   # Job 2: Análisis de Seguridad
@@ -171,6 +171,7 @@ jobs:
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d members"
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d classes"
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d payments"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d lockers"
 
   # Job 4: Pruebas Unitarias (si existen)
   unit-tests:

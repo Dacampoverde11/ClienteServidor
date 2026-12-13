@@ -6,6 +6,7 @@
     <file>config</file>
     <file>models</file>
     <file>controllers</file>
+    <file>helpers</file>
     <file>public/index.php</file>
     
     <!-- Excluir directorios -->

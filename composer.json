@@ -11,6 +11,7 @@
     ],
     "require": {
         "php": ">=7.4",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*"
     },
@@ -26,8 +27,8 @@
     },
     "scripts": {
         "test": "phpunit",
-        "lint": "phpcs --standard=PSR12 --extensions=php config/ models/ controllers/",
-        "analyse": "phpstan analyse --level=5 config/ models/ controllers/",
+        "lint": "phpcs --standard=PSR12 --extensions=php config/ models/ controllers/ helpers/",
+        "analyse": "phpstan analyse --level=5 config/ models/ controllers/ helpers/",
         "security": "composer audit"
     },
     "config": {
