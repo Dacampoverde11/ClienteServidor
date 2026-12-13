@@ -13,37 +13,46 @@ jobs:
   security-analysis:
     name: Deep Security Analysis
     runs-on: ubuntu-latest
-    
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
-      
+        with:
+          # Historial completo: TruffleHog necesita las referencias base y head
+          fetch-depth: 0
+
       - name: Configurar PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
           extensions: pdo, pdo_pgsql
-      
+
+      - name: Generar composer.lock
+        # composer.lock no se versiona; Snyk y "composer audit --locked" lo necesitan
+        run: composer update --no-install --no-interaction
+
       - name: Análisis de vulnerabilidades con Snyk
+        if: env.SNYK_TOKEN != ''
         uses: snyk/actions/php@master
         continue-on-error: true
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          args: --severity-threshold=high
-      
+          args: --severity-threshold=high --file=composer.lock
+
+      - name: Aviso Snyk sin token
+        if: env.SNYK_TOKEN == ''
+        run: echo "::warning::Snyk omitido - configure el secreto SNYK_TOKEN en el repositorio"
+
       - name: Buscar secretos expuestos
+        # Sin base/head explícitos la acción toma el rango del push o del pull request
         uses: trufflesecurity/trufflehog@main
-        with:
-          path: ./
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
         continue-on-error: true
-      
+
       - name: Análisis de dependencias
         run: |
-          if [ -f composer.json ]; then
-            composer audit --format=json > security-audit.json || true
+          if [ -f composer.lock ]; then
+            composer audit --locked --format=json > security-audit.json || true
             if [ -f security-audit.json ]; then
               echo "📊 Resultados del análisis de seguridad:"
               cat security-audit.json

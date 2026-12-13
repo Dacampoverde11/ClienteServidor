@@ -97,9 +97,23 @@ y `DB_PASS` como variables de entorno en el servidor.
 | `echo` sin `htmlspecialchars` en vistas | ✅ 0 en `views/lockers` y `layouts/header.php` (restantes: members/classes/payments) |
 | Credenciales hardcodeadas en `config/` | ✅ ninguna |
 | `composer audit` | ✅ sin vulnerabilidades conocidas |
-| Funciones peligrosas (`eval\|exec\|system`) | ⚠️ falso positivo: `exec` coincide con `$stmt->execute(` de PDO (en todos los modelos). No hay llamadas reales a `exec()`, `system()`, etc. |
+| Funciones peligrosas (`eval`, `exec`, `system`, `shell_exec`, `passthru`, `proc_open`, `popen`) | ✅ 0 llamadas reales en el código propio |
 | PHPCS PSR-12 | ⚠️ solo "class must be in a namespace" y "side effects" (`require_once`): convención de todo el proyecto, necesaria para el autoloader por nombre de clase |
 | Esquema BD | ✅ `\d lockers` en el job `database-tests` |
+| TruffleHog (secretos en el historial) | Analiza el rango de commits del push o del pull request |
+| Snyk (dependencias) | Se ejecuta solo si el repositorio tiene el secreto `SNYK_TOKEN`; si no, el pipeline deja un aviso |
+
+### Correcciones al pipeline heredado
+
+Al ejecutarlo en GitHub se detectó que varios controles terminaban "en verde" sin analizar nada. Se corrigieron en el commit `ci:` correspondiente:
+
+| Paso | Problema | Corrección |
+|---|---|---|
+| PHPStan | `composer require` instalaba PHPStan 2 y `phpstan.neon` usaba opciones eliminadas → "Invalid configuration" | Se instalan las versiones de `composer.json` (`composer install`) y se quitaron las 2 opciones obsoletas; ya no se oculta el resultado con `\|\| true` |
+| Prepared statements | `grep -r "->query("` sin `--` → `grep: invalid option` | `grep -rn -- "->query("` |
+| Funciones peligrosas | Revisaba `vendor/` y confundía `->execute(` de PDO con `exec` | Excluye `vendor/` y solo detecta llamadas a función, no métodos |
+| TruffleHog | Checkout superficial → "no base refs succeeded", 0 fragmentos analizados | `fetch-depth: 0` y rango tomado del evento |
+| Snyk / `composer audit` | Sin `composer.lock` ni token → "No supported files" / "No installed packages" | Se genera `composer.lock` en CI y se usa `composer audit --locked`; Snyk condicionado a `SNYK_TOKEN` |
 
 Ejecutar localmente sin instalar PHP (con Docker):
 
