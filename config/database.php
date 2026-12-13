@@ -25,15 +25,33 @@ class Database {
      */
     private function __construct() {
         try {
-            $dsn = "pgsql:host=" . self::DB_HOST . ";port=" . self::DB_PORT . ";dbname=" . self::DB_NAME;
-            $this->connection = new PDO($dsn, self::DB_USER, self::DB_PASS, [
+            // Las variables de entorno (DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS) permiten
+            // desplegar el SERVIDOR en otro nodo sin escribir credenciales en el código.
+            $dsn = "pgsql:host=" . self::env('DB_HOST', self::DB_HOST)
+                . ";port=" . self::env('DB_PORT', self::DB_PORT)
+                . ";dbname=" . self::env('DB_NAME', self::DB_NAME);
+            $user = self::env('DB_USER', self::DB_USER);
+            $secret = self::env('DB_PASS', self::DB_PASS);
+            $this->connection = new PDO($dsn, $user, $secret, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false
             ]);
         } catch (PDOException $e) {
-            die("Error de conexión al servidor de base de datos: " . $e->getMessage());
+            // El detalle técnico va al log del SERVIDOR; el CLIENTE solo ve un mensaje genérico
+            error_log('Error de conexión a PostgreSQL: ' . $e->getMessage());
+            http_response_code(503);
+            die("Error de conexión al servidor de base de datos.");
         }
+    }
+
+    /**
+     * Lee una variable de entorno con valor por defecto
+     */
+    private static function env(string $name, string $default): string
+    {
+        $value = getenv($name);
+        return $value === false ? $default : $value;
     }
     
     /**
