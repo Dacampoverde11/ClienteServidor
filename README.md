@@ -294,3 +294,7 @@ Este proyecto es educativo y está diseñado para fines de enseñanza.
 
 **Para más información, consulta `GUIA_ESTUDIANTE.md`**
 
+
+## 🔐 Módulo Gestionar Casilleros (Grupo #2)
+
+Ver [MODULO_CASILLEROS.md](MODULO_CASILLEROS.md): funcionalidades, ejecución en 2 nodos con Docker y resultados de seguridad del pipeline.
