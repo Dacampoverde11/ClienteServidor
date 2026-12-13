@@ -41,6 +41,7 @@ jobs:
           [ -d "config" ] && cp -r config deploy/ || echo "⚠️ Directorio config no encontrado"
           [ -d "models" ] && cp -r models deploy/ || echo "⚠️ Directorio models no encontrado"
           [ -d "controllers" ] && cp -r controllers deploy/ || echo "⚠️ Directorio controllers no encontrado"
+          [ -d "helpers" ] && cp -r helpers deploy/ || echo "⚠️ Directorio helpers no encontrado"
           [ -d "views" ] && cp -r views deploy/ || echo "⚠️ Directorio views no encontrado"
           [ -d "public" ] && cp -r public deploy/ || echo "⚠️ Directorio public no encontrado"
           [ -d "database" ] && cp -r database deploy/ || echo "⚠️ Directorio database no encontrado"

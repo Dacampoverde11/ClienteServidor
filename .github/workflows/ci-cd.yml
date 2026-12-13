@@ -29,26 +29,24 @@ jobs:
           echo "🔍 Verificando sintaxis PHP..."
           find . -name "*.php" -not -path "./vendor/*" -exec php -l {} \;
       
-      - name: Instalar PHP_CodeSniffer
+      - name: Instalar PHP_CodeSniffer y PHPStan
+        # Usa las versiones fijadas en composer.json (PHPStan ^1.10, PHPCS ^3.7)
+        # en lugar de "composer require" sin versión, que instalaba la última mayor.
         run: |
-          composer require --dev squizlabs/php_codesniffer
-      
+          composer install --no-interaction --prefer-dist
+
       - name: Ejecutar PHP_CodeSniffer
         run: |
           ./vendor/bin/phpcs --standard=PSR12 --extensions=php \
             --ignore=*/vendor/*,*/node_modules/* \
-            config/ models/ controllers/ public/index.php || true
+            config/ models/ controllers/ helpers/ public/index.php || true
         continue-on-error: true
-      
-      - name: Instalar PHPStan
-        run: |
-          composer require --dev phpstan/phpstan
       
       - name: Ejecutar PHPStan (análisis estático)
         run: |
           ./vendor/bin/phpstan analyse --level=5 \
-            --memory-limit=1G \
-            config/ models/ controllers/ || true
+            --memory-limit=1G --no-progress \
+            config/ models/ controllers/ helpers/
         continue-on-error: true
 
   # Job 2: Análisis de Seguridad
@@ -82,8 +80,10 @@ jobs:
       - name: Buscar vulnerabilidades conocidas
         run: |
           echo "🔒 Buscando patrones de seguridad comunes..."
-          # Buscar uso de funciones peligrosas
-          if grep -r "eval\|exec\|system\|shell_exec\|passthru" --include="*.php" .; then
+          # Buscar llamadas reales a funciones peligrosas del código propio:
+          # se excluye vendor/ y los métodos de objeto (p. ej. PDO->execute()).
+          if grep -rnE --include="*.php" --exclude-dir=vendor \
+            '(^|[^>:$[:alnum:]_])(eval|exec|system|shell_exec|passthru|proc_open|popen)[[:space:]]*\(' .; then
             echo "⚠️ Se encontraron funciones potencialmente peligrosas"
             exit 1
           fi
@@ -92,7 +92,8 @@ jobs:
       - name: Verificar uso de prepared statements
         run: |
           echo "🔒 Verificando uso de prepared statements..."
-          if grep -r "->query(" --include="*.php" models/ controllers/ | grep -v "prepare"; then
+          # "--" evita que grep interprete el patrón "->query(" como una opción.
+          if grep -rn --include="*.php" -- "->query(" models/ controllers/ | grep -v "prepare"; then
             echo "⚠️ Se encontraron consultas sin prepared statements"
             exit 1
           fi
@@ -171,6 +172,7 @@ jobs:
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d members"
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d classes"
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d payments"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d lockers"
 
   # Job 4: Pruebas Unitarias (si existen)
   unit-tests:

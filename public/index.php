@@ -23,6 +23,7 @@ spl_autoload_register(function ($class) {
     $paths = [
         BASE_PATH . '/models/' . $class . '.php',
         BASE_PATH . '/controllers/' . $class . '.php',
+        BASE_PATH . '/helpers/' . $class . '.php',
         BASE_PATH . '/config/' . $class . '.php'
     ];
     
@@ -42,11 +43,12 @@ $action = $_GET['action'] ?? 'index';
 $controllers = [
     'member' => 'MemberController',
     'class' => 'ClassController',
-    'payment' => 'PaymentController'
+    'payment' => 'PaymentController',
+    'locker' => 'LockerController'
 ];
 
 // SERVIDOR: Valida que el controlador existe
-if (!isset($controllers[$controllerName])) {
+if (!is_string($controllerName) || !isset($controllers[$controllerName])) {
     die('Controlador no encontrado');
 }
 
@@ -62,8 +64,9 @@ try {
     $controller = new $controllerClass();
     
     // SERVIDOR: Valida que el método existe
-    if (!method_exists($controller, $action)) {
-        die('Acción no encontrada: ' . $action);
+    if (!is_string($action) || !is_callable([$controller, $action])) {
+        http_response_code(404);
+        die('Acción no encontrada');
     }
     
     // SERVIDOR: Ejecuta la acción del controlador
@@ -73,8 +76,11 @@ try {
     // - Redirigir al CLIENTE a otra página
     $controller->$action();
     
-} catch (Exception $e) {
+} catch (Throwable $e) {
     // SERVIDOR: Maneja errores y envía respuesta al CLIENTE
-    die('Error del servidor: ' . $e->getMessage());
+    // El detalle técnico queda en el log del SERVIDOR; el CLIENTE recibe un mensaje genérico
+    error_log('Error del servidor: ' . $e->getMessage());
+    http_response_code(500);
+    die('Error del servidor. Intente nuevamente.');
 }
 

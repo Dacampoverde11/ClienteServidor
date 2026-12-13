@@ -69,3 +69,55 @@ INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, d
     ('Pilates', 'Laura Sánchez', '10:00:00', 'Lunes, Miércoles, Viernes', 18, 'Clase de pilates para fortalecimiento')
 ON CONFLICT DO NOTHING;
 
+
+-- ============================================================
+-- Módulo Gestionar Casilleros (Grupo 2)
+-- ============================================================
+
+-- Tabla de Casilleros
+-- Reglas de integridad aplicadas en el SERVIDOR de base de datos:
+--   * Código único por casillero
+--   * Un miembro puede tener como máximo un casillero (member_id UNIQUE)
+--   * Ocupado  <=> tiene miembro y periodo válido; libre/mantenimiento <=> sin miembro
+CREATE TABLE IF NOT EXISTS lockers (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(10) NOT NULL UNIQUE,
+    location VARCHAR(100) NOT NULL,
+    size VARCHAR(10) NOT NULL DEFAULT 'medium' CHECK (size IN ('small', 'medium', 'large')),
+    monthly_price DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (monthly_price >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'occupied', 'maintenance')),
+    member_id INTEGER UNIQUE REFERENCES members(id),
+    assigned_date DATE,
+    expiration_date DATE,
+    notes VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_locker_assignment CHECK (
+        (status = 'occupied' AND member_id IS NOT NULL AND assigned_date IS NOT NULL
+            AND expiration_date IS NOT NULL AND expiration_date > assigned_date)
+        OR (status <> 'occupied' AND member_id IS NULL
+            AND assigned_date IS NULL AND expiration_date IS NULL)
+    )
+);
+
+-- Al eliminar un miembro, su casillero se libera automáticamente
+CREATE OR REPLACE FUNCTION release_locker_on_member_delete() RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE lockers
+    SET member_id = NULL, assigned_date = NULL, expiration_date = NULL, status = 'available'
+    WHERE member_id = OLD.id;
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_release_locker_on_member_delete ON members;
+CREATE TRIGGER trg_release_locker_on_member_delete
+    BEFORE DELETE ON members
+    FOR EACH ROW EXECUTE FUNCTION release_locker_on_member_delete();
+
+-- Datos de ejemplo de casilleros
+INSERT INTO lockers (code, location, size, monthly_price, status) VALUES
+    ('A-01', 'Vestidor Hombres - Pasillo 1', 'small', 4.00, 'available'),
+    ('A-02', 'Vestidor Hombres - Pasillo 1', 'medium', 5.00, 'available'),
+    ('B-01', 'Vestidor Mujeres - Pasillo 1', 'medium', 5.00, 'available'),
+    ('B-02', 'Vestidor Mujeres - Pasillo 2', 'large', 7.50, 'maintenance')
+ON CONFLICT (code) DO NOTHING;
