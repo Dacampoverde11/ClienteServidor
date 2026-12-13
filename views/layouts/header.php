@@ -27,9 +27,11 @@
                 $messages = [
                     'created' => 'Registro creado exitosamente',
                     'updated' => 'Registro actualizado exitosamente',
-                    'deleted' => 'Registro eliminado exitosamente'
+                    'deleted' => 'Registro eliminado exitosamente',
+                    'assigned' => 'Casillero asignado exitosamente',
+                    'released' => 'Casillero liberado exitosamente'
                 ];
-                echo $messages[$_GET['success']] ?? 'Operación exitosa';
+                echo htmlspecialchars((is_string($_GET['success']) ? ($messages[$_GET['success']] ?? null) : null) ?? 'Operación exitosa');
                 ?>
             </div>
         <?php endif; ?>
@@ -39,9 +41,13 @@
                 <?php
                 $messages = [
                     'not_found' => 'Registro no encontrado',
-                    'delete_failed' => 'Error al eliminar el registro'
+                    'delete_failed' => 'Error al eliminar el registro',
+                    'csrf' => 'Solicitud rechazada: token de seguridad inválido o expirado',
+                    'locker_unavailable' => 'El casillero no está disponible para asignar',
+                    'locker_occupied' => 'No se puede eliminar un casillero ocupado; libérelo primero',
+                    'release_failed' => 'El casillero no estaba ocupado'
                 ];
-                echo $messages[$_GET['error']] ?? 'Ha ocurrido un error';
+                echo htmlspecialchars((is_string($_GET['error']) ? ($messages[$_GET['error']] ?? null) : null) ?? 'Ha ocurrido un error');
                 ?>
             </div>
         <?php endif; ?>

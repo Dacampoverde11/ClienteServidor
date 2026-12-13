@@ -333,3 +333,69 @@ body {
     }
 }
 
+
+/* ===== Módulo Casilleros (Grupo 2) ===== */
+.badge-info {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.btn-warning {
+    background-color: var(--warning-color);
+    color: #1e293b;
+}
+
+.btn-warning:hover {
+    background-color: #d97706;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    flex: 1;
+    min-width: 140px;
+    background-color: var(--bg-color);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 1rem;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.stat-available { border-left-color: var(--success-color); }
+.stat-occupied { border-left-color: var(--primary-color); }
+.stat-maintenance { border-left-color: var(--warning-color); }
+
+.stat-number {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    color: var(--text-light);
+    font-size: 0.875rem;
+}
+
+.hint {
+    color: var(--text-light);
+    margin-bottom: 1rem;
+}
+
+.node-info {
+    margin-top: 0.25rem;
+    opacity: 0.85;
+}
