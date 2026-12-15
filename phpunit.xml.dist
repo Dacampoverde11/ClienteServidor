@@ -12,12 +12,26 @@
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
         </testsuite>
+        <testsuite name="Architecture">
+            <directory>tests/Architecture</directory>
+        </testsuite>
     </testsuites>
     <coverage>
         <include>
             <file>models/Locker.php</file>
+            <file>models/Service.php</file>
+            <file>models/Routine.php</file>
+            <file>models/DietPlan.php</file>
+            <file>models/AccessLog.php</file>
+            <file>models/Product.php</file>
             <file>helpers/LockerValidator.php</file>
             <file>helpers/CsrfToken.php</file>
+            <file>helpers/InputValidator.php</file>
+            <file>helpers/ServiceValidator.php</file>
+            <file>helpers/RoutineValidator.php</file>
+            <file>helpers/DietValidator.php</file>
+            <file>helpers/AccessValidator.php</file>
+            <file>helpers/ProductValidator.php</file>
         </include>
     </coverage>
 </phpunit>

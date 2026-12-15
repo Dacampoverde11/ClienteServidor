@@ -173,6 +173,9 @@ jobs:
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d classes"
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d payments"
           PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -c "\d lockers"
+          for t in services routines routine_exercises diet_plans diet_meals access_logs products; do
+            PGPASSWORD=postgres psql -h localhost -U postgres -d test_gimnasio_db -v ON_ERROR_STOP=1 -c "\d $t"
+          done
 
   # Job 4: Pruebas Unitarias (si existen)
   unit-tests:
@@ -196,6 +199,13 @@ jobs:
             composer install --no-interaction --prefer-dist
           fi
       
+      - name: Fitness functions de arquitectura Cliente-Servidor (ADR)
+        # Bloqueante: verifica CS-001/CS-005 (vistas sin acceso a datos, POST + CSRF
+        # en toda acción que modifica datos, salida escapada, SQL preparado).
+        # Detalle de cada regla en AUDITORIA_ADR.md
+        run: |
+          ./vendor/bin/phpunit --testsuite Architecture --testdox
+
       - name: Ejecutar pruebas PHPUnit
         run: |
           if [ -f phpunit.xml ] || [ -f phpunit.xml.dist ]; then
