@@ -44,7 +44,12 @@ $controllers = [
     'member' => 'MemberController',
     'class' => 'ClassController',
     'payment' => 'PaymentController',
-    'locker' => 'LockerController'
+    'locker' => 'LockerController',
+    'service' => 'ServiceController',
+    'routine' => 'RoutineController',
+    'diet' => 'DietController',
+    'access' => 'AccessController',
+    'product' => 'ProductController'
 ];
 
 // SERVIDOR: Valida que el controlador existe
@@ -64,7 +69,8 @@ try {
     $controller = new $controllerClass();
     
     // SERVIDOR: Valida que el método existe
-    if (!is_string($action) || !is_callable([$controller, $action])) {
+    // Los métodos mágicos (__construct, __destruct...) nunca son acciones válidas
+    if (!is_string($action) || strpos($action, '__') === 0 || !is_callable([$controller, $action])) {
         http_response_code(404);
         die('Acción no encontrada');
     }

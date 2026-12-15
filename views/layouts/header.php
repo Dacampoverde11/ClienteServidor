@@ -16,6 +16,11 @@
                 <a href="/index.php?controller=class&action=index" class="nav-link">Clases</a>
                 <a href="/index.php?controller=payment&action=index" class="nav-link">Pagos</a>
                 <a href="/index.php?controller=locker&action=index" class="nav-link">Casilleros</a>
+                <a href="/index.php?controller=service&action=index" class="nav-link">Servicios</a>
+                <a href="/index.php?controller=routine&action=index" class="nav-link">Rutinas</a>
+                <a href="/index.php?controller=diet&action=index" class="nav-link">Dietas</a>
+                <a href="/index.php?controller=access&action=index" class="nav-link">Accesos</a>
+                <a href="/index.php?controller=product&action=index" class="nav-link">Productos</a>
             </nav>
         </div>
     </header>
@@ -30,7 +35,14 @@
                     'updated' => 'Registro actualizado exitosamente',
                     'deleted' => 'Registro eliminado exitosamente',
                     'assigned' => 'Casillero asignado exitosamente',
-                    'released' => 'Casillero liberado exitosamente'
+                    'released' => 'Casillero liberado exitosamente',
+                    'exercise_added' => 'Ejercicio agregado a la rutina',
+                    'exercise_deleted' => 'Ejercicio eliminado de la rutina',
+                    'meal_saved' => 'Comida guardada en el plan semanal',
+                    'meal_deleted' => 'Comida eliminada del plan semanal',
+                    'checked_in' => 'Ingreso registrado: acceso concedido',
+                    'checked_out' => 'Salida registrada correctamente',
+                    'stock_updated' => 'Movimiento de stock registrado correctamente'
                 ];
                 echo htmlspecialchars((is_string($_GET['success']) ? ($messages[$_GET['success']] ?? null) : null) ?? 'Operación exitosa');
                 ?>
@@ -46,7 +58,11 @@
                     'csrf' => 'Solicitud rechazada: token de seguridad inválido o expirado',
                     'locker_unavailable' => 'El casillero no está disponible para asignar',
                     'locker_occupied' => 'No se puede eliminar un casillero ocupado; libérelo primero',
-                    'release_failed' => 'El casillero no estaba ocupado'
+                    'release_failed' => 'El casillero no estaba ocupado',
+                    'access_inactive' => 'Acceso denegado: miembro inactivo',
+                    'access_suspended' => 'Acceso denegado: miembro suspendido',
+                    'access_already_inside' => 'Acceso denegado: el miembro ya registra un ingreso sin salida',
+                    'checkout_failed' => 'No se pudo registrar la salida (el acceso ya estaba cerrado o no existe)'
                 ];
                 echo htmlspecialchars((is_string($_GET['error']) ? ($messages[$_GET['error']] ?? null) : null) ?? 'Ha ocurrido un error');
                 ?>

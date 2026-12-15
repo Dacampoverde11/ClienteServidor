@@ -6,6 +6,14 @@
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
-require_once __DIR__ . '/../helpers/CsrfToken.php';
-require_once __DIR__ . '/../helpers/LockerValidator.php';
-require_once __DIR__ . '/../models/Locker.php';
+
+// Autocarga de helpers y modelos del SERVIDOR (misma convención que public/index.php)
+spl_autoload_register(function (string $class): void {
+    foreach (['helpers', 'models'] as $dir) {
+        $path = __DIR__ . '/../' . $dir . '/' . $class . '.php';
+        if (file_exists($path)) {
+            require_once $path;
+            return;
+        }
+    }
+});
